@@ -80,8 +80,9 @@ if [ -n "${SIGN_KEY:-}" ] && [ -n "${SIGN_CERT:-}" ]; then
     --v2-signing-enabled true \
     --v3-signing-enabled true \
     --min-sdk-version 18 \
-    --out "$SPARE" \
+    --out "$OUT/signed.apk" \
     "$OUT/aligned.apk"
+  cp "$OUT/signed.apk" "$SPARE"
 else
   echo "Ключа нет. Новая подпись не ставится." >&2
   if [ ! -f "$SPARE" ]; then
