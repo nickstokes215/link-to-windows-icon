@@ -1,21 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.microsoft.appmanager.icon"
-    android:versionCode="1"
+    android:versionCode="3"
     android:versionName="1.00">
 
     <uses-sdk android:minSdkVersion="18" android:targetSdkVersion="34" />
 
-    <!-- Android 11+ (API 30) прячет чужие пакеты без явного queries -->
+    <!-- Android 11+ (API 30) прячет чужие пакеты без явного queries.
+         Play нужен, чтобы открыть страницу, когда «Связи с Windows» нет. -->
     <queries>
         <package android:name="com.microsoft.appmanager" />
+        <package android:name="com.android.vending" />
     </queries>
 
+    <!-- Подпись application — список установленных. Подпись activity — главное меню. Не склеивать. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:label="@string/app_name_list"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true"
         android:supportsRtl="true">

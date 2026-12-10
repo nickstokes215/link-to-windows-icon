@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Link to Windows</string>
+    <string name="app_name_list">Link to Windows (icon)</string>
     <string name="missing">Link to Windows is not installed</string>
 </resources>
