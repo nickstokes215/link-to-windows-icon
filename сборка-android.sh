@@ -2,7 +2,7 @@
 # Что это: сборка Android-пакета «Связь с Windows».
 # Зачем: получить подписанный APK основной платформы из исходников этого дерева.
 # Когда: вручную, в момент выкладки номера из ЖУРНАЛ.md. Другие системы этой командой не собираются и «заодно» не стартуют.
-# Нельзя сломать: человеческий номер читается из верхней записи ЖУРНАЛ.md. Он пишется в versionName, в тег без буквы v и в имя файла витрины link-to-windows-icon_<номер>.apk. Служебный versionCode читается из файла «счётчик» и не равен номеру журнала. Скрипт счётчик сам не меняет: число правят до сборки, назад его не уменьшают. Замена уже выпущенного номера может поднять счётчик, не меняя номер журнала. Если упаковщик отвергнет номер с ведущим нулём, в служебные метаданные идёт форма без лишнего нуля, а людям остаётся номер журнала. Ключ в репозиторий не кладётся. Нет SIGN_KEY и SIGN_CERT — новая подпись не выдумывается, годится уже лежащий dist/link-to-windows-icon.apk.
+# Нельзя сломать: человеческий номер читается из верхней записи ЖУРНАЛ.md. Он пишется в versionName, в тег без буквы v и в имя файла витрины link-to-windows-icon_<номер>.apk. Служебный versionCode читается из файла «счётчик» и не равен номеру журнала. Скрипт счётчик сам не меняет: число правят до сборки, назад его не уменьшают. Замена уже выпущенного номера может поднять счётчик, не меняя номер журнала. Если упаковщик отвергнет номер с ведущим нулём, в служебные метаданные идёт форма без лишнего нуля, а людям остаётся номер журнала. Ключ автора в репозиторий не кладётся. Подпись релиза берётся из SIGN_KS, SIGN_ALIAS и SIGN_KS_PASS, пароль в дерево не пишется. Нет этих переменных — новая подпись не выдумывается, годится уже лежащий dist/link-to-windows-icon.apk. Чужим и отладочным ключом релиз не подписывать.
 # Исключение номера 1.00: текст релиза на витрине — только файл релиз.txt, без блока «Что нового». Со следующей публичной сборки под абзацем дописывается «Что нового» из журнала этого номера. Исключение на другие номера не копировать.
 
 set -eu
@@ -54,7 +54,7 @@ PY
   "$OUT/resources.zip"
 
 javac --release 8 -classpath "$JAR" -d "$OUT/classes" \
-  "$ROOT/src/com/microsoft/appmanager/icon/MainActivity.java" \
+  "$ROOT/src/ru/nickstokes215/linktowindowsicon/MainActivity.java" \
   $(find "$OUT/gen" -name '*.java')
 
 "$BT/d8" --lib "$JAR" --min-api 18 --output "$OUT/dex" \
@@ -72,16 +72,36 @@ PY
 SPARE=$ROOT/dist/link-to-windows-icon.apk
 STORE=$ROOT/выкладка/link-to-windows-icon_${HUMAN}.apk
 
-if [ -n "${SIGN_KEY:-}" ] && [ -n "${SIGN_CERT:-}" ]; then
-  "$BT/apksigner" sign \
-    --key "$SIGN_KEY" \
-    --cert "$SIGN_CERT" \
-    --v1-signing-enabled true \
-    --v2-signing-enabled true \
-    --v3-signing-enabled true \
-    --min-sdk-version 18 \
-    --out "$OUT/signed.apk" \
-    "$OUT/aligned.apk"
+if [ -n "${SIGN_KS:-}" ]; then
+  if [ -z "${SIGN_ALIAS:-}" ] || [ -z "${SIGN_KS_PASS:-}" ]; then
+    echo "Для хранилища нужны SIGN_ALIAS и SIGN_KS_PASS." >&2
+    exit 1
+  fi
+  # Пароль ключа, если он отдельно от пароля хранилища. В файл не пишется.
+  if [ -n "${SIGN_KEY_PASS:-}" ]; then
+    "$BT/apksigner" sign \
+      --ks "$SIGN_KS" \
+      --ks-key-alias "$SIGN_ALIAS" \
+      --ks-pass "pass:${SIGN_KS_PASS}" \
+      --key-pass "pass:${SIGN_KEY_PASS}" \
+      --v1-signing-enabled true \
+      --v2-signing-enabled true \
+      --v3-signing-enabled true \
+      --min-sdk-version 18 \
+      --out "$OUT/signed.apk" \
+      "$OUT/aligned.apk"
+  else
+    "$BT/apksigner" sign \
+      --ks "$SIGN_KS" \
+      --ks-key-alias "$SIGN_ALIAS" \
+      --ks-pass "pass:${SIGN_KS_PASS}" \
+      --v1-signing-enabled true \
+      --v2-signing-enabled true \
+      --v3-signing-enabled true \
+      --min-sdk-version 18 \
+      --out "$OUT/signed.apk" \
+      "$OUT/aligned.apk"
+  fi
   cp "$OUT/signed.apk" "$SPARE"
 else
   echo "Ключа нет. Новая подпись не ставится." >&2

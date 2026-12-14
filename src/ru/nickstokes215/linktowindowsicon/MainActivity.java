@@ -1,4 +1,4 @@
-package com.microsoft.appmanager.icon;
+package ru.nickstokes215.linktowindowsicon;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -16,6 +16,7 @@ import android.widget.Toast;
  * Имя в главном меню берётся с подписи Activity.
  * Имя в списке установленных приложений — с подписи application, там есть пометка «иконка».
  * Эти две подписи не склеивать.
+ * Имя самого пакета обёртки — ru.nickstokes215.linktowindowsicon. Не возвращать его к чужому идентификатору.
  */
 public class MainActivity extends Activity {
 
